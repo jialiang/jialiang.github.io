@@ -41,6 +41,8 @@ window.setTheme = function (theme) {
 
   window.loadBackgroundImages();
   window.loadLotusImages();
+
+  if (window.updateLotusSections) requestAnimationFrame(window.updateLotusSections);
 };
 
 window.loadLotusImages = function (isEager) {
