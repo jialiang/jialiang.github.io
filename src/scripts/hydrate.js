@@ -12,12 +12,6 @@ function afterFcp() {
 
   if (fcpObserver) fcpObserver.disconnect();
 
-  var mainScript = document.createElement("script");
-  mainScript.src = "./index.js";
-  mainScript.defer = true;
-
-  document.body.appendChild(mainScript);
-
   var deferrableStyles = document.createElement("link");
   deferrableStyles.id = "deferrable-styles";
   deferrableStyles.rel = "stylesheet";
@@ -36,6 +30,14 @@ function afterFcp() {
 
   criticalStyles.parentNode.insertBefore(deferrableStyles, criticalStyles.nextSibling);
   criticalStyles.parentNode.insertBefore(deferrableDarkStyles, deferrableStyles.nextSibling);
+
+  // Added after the stylesheets because index.js looks them up when it runs.
+  // Old IE can run a cached script as soon as it's appended.
+  var mainScript = document.createElement("script");
+  mainScript.src = "./index.js";
+  mainScript.defer = true;
+
+  document.body.appendChild(mainScript);
 }
 
 if (
