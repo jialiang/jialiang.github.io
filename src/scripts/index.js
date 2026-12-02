@@ -57,103 +57,6 @@ function initFlowerSpin() {
   });
 }
 
-function initLotusSections() {
-  var lotus = document.getElementById("lotus");
-  var backgrounds = document.querySelectorAll("#lotus img");
-
-  var projects = document.getElementById("projects");
-  var faq = document.getElementById("me");
-
-  var deferrableStyles = document.getElementById("deferrable-styles");
-
-  var isActive = false;
-  var isFrameRequested = false;
-
-  function updateSection() {
-    isFrameRequested = false;
-
-    if (!isActive) return;
-
-    // A section counts as reached once its top passes the middle of the screen.
-    var line = innerHeight / 2;
-    var section = "red";
-
-    // getBoundingClientRect().top returns 0 if element is hidden
-    // so need to check height first
-    var projectsBox = projects.getBoundingClientRect();
-    if (projectsBox.height === 0) return;
-    if (projectsBox.top <= line) section = "blue";
-
-    var faqBox = faq.getBoundingClientRect();
-    if (faqBox.top <= line) section = "plain";
-
-    if (lotus.className !== section) lotus.className = section;
-  }
-
-  function requestUpdate() {
-    if (isFrameRequested) return;
-
-    isFrameRequested = true;
-    requestAnimationFrame(updateSection);
-  }
-
-  function start() {
-    addEventListener("scroll", requestUpdate);
-    addEventListener("resize", requestUpdate);
-
-    deferrableStyles.addEventListener("load", requestUpdate);
-
-    // requestUpdate has RAF too
-    // first RAF prepares image drawn at 0.01 opacity
-    // second RAF begins animation
-    requestAnimationFrame(requestUpdate);
-  }
-
-  function stop() {
-    removeEventListener("scroll", requestUpdate);
-    removeEventListener("resize", requestUpdate);
-
-    deferrableStyles.removeEventListener("load", requestUpdate);
-
-    lotus.className = "";
-  }
-
-  function prepareToStart() {
-    var completedBackgrounds = 0;
-
-    function signalCompleted() {
-      completedBackgrounds += 1;
-
-      if (isActive && completedBackgrounds === backgrounds.length) start();
-    }
-
-    for (var i = 0; i < backgrounds.length; i++) {
-      var background = backgrounds[i];
-
-      if (background.complete) {
-        signalCompleted();
-        continue;
-      }
-
-      background.onload = signalCompleted;
-      background.onerror = signalCompleted;
-    }
-  }
-
-  window.updateLotusSections = function () {
-    var isLotus = window.currentTheme === "lotus";
-
-    if (isLotus === isActive) return;
-
-    isActive = isLotus;
-
-    if (isActive) prepareToStart();
-    else stop();
-  };
-
-  window.updateLotusSections();
-}
-
 function initThemeToggle() {
   var radioButtons = document.querySelectorAll("#theme-toggle input");
   var systemDarkMode = null;
@@ -371,7 +274,6 @@ function initClock() {
 
 initProjectNav();
 initFlowerSpin();
-initLotusSections();
 initThemeToggle();
 initFaqToggle();
 initLoadImages();
