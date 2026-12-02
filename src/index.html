@@ -78,7 +78,7 @@
       <link rel="stylesheet" href="./index-dark.css" media="(prefers-color-scheme: dark)" />
     </noscript>
 
-    <style id="critical-dark-styles" title="dark" media="(prefers-color-scheme: dark)">
+    <style id="critical-dark-styles" media="(prefers-color-scheme: dark)">
       /* critical-dark.scss */
     </style>
 
@@ -86,7 +86,7 @@
       /* lotus-critical.scss */
     </style>
 
-    <style id="ie9-styles" title="ie9" media="(width: 10px)">
+    <style id="ie9-styles" media="(width: 10px)">
       /* ie9.scss */
     </style>
 
@@ -95,6 +95,14 @@
         /* noscript.scss */
       </style>
     </noscript>
+
+    <style id="style-menu-links">
+      /*
+      <link id="style-menu-light" rel="alternate stylesheet" title="Light" href="data:text/css,.style-menu-probe%7Bwidth:1px%7D" disabled />
+      <link id="style-menu-dark" rel="alternate stylesheet" title="Dark" href="data:text/css,.style-menu-probe%7Bwidth:2px%7D" disabled />
+      <link id="style-menu-lotus" rel="alternate stylesheet" title="Lotus Juice" href="data:text/css,.style-menu-probe%7Bwidth:3px%7D" disabled />
+      */
+    </style>
   </head>
   <body>
     <a
@@ -105,6 +113,7 @@
         text-shadow: 1px 1px;
         mix-blend-mode: exclusion;
       "></a>
+    <i class="style-menu-probe"></i>
     <script>
       // theme.js
     </script>

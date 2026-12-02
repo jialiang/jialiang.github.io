@@ -66,6 +66,15 @@ svg {
   display: none;
 }
 
+// Width set by #style-menu-links
+.style-menu-probe {
+  position: absolute;
+  visibility: hidden;
+  transition: width 1ms;
+  width: 0;
+  height: 0;
+}
+
 .shadow {
   cursor: default;
   pointer-events: none;
