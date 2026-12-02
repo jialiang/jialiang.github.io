@@ -115,13 +115,14 @@ const generateCss = async () => {
 };
 
 const generateJavaScript = async () => {
-  const [theme, hydrate, index] = await Promise.all([
+  const [theme, hydrate, index, paperTile] = await Promise.all([
     fs.readFile("./src/scripts/theme.js", { encoding: "utf-8" }),
     fs.readFile("./src/scripts/hydrate.js", { encoding: "utf-8" }),
     fs.readFile("./src/scripts/index.js", { encoding: "utf-8" }),
+    lotus.readPaperTile(),
   ]);
 
-  await fs.writeFile("./dist/index.js", index);
+  await fs.writeFile("./dist/index.js", index.replace("/* lotus-paper-tile */", paperTile));
 
   return { theme, hydrate };
 };

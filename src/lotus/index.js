@@ -25,6 +25,15 @@ const fillTemplate = (template, values) =>
   });
 
 export default {
+  readPaperTile: async () => {
+    const paper = await readSource("paper.svg");
+    const [uri] = paper.match(/data:image\/png;base64,[A-Za-z0-9+/=]+/) ?? [];
+
+    if (!uri) throw new Error("paper.svg: no PNG tile found");
+
+    return uri;
+  },
+
   generateLotusBackgrounds: async () => {
     const [template, room, glow, paper, dust] = await Promise.all(
       ["template.svg", "bg.svg", "glow.svg", "paper.svg", "dust.svg"].map(readSource)

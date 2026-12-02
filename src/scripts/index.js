@@ -171,14 +171,35 @@ function initThemeToggle() {
 
   window.setTheme(currentTheme);
 
+  var paperTile = new Image();
+  paperTile.src = "/* lotus-paper-tile */";
+
+  // Firefox redraws the Lotus backgrounds if paper tile is decoded mid-draw,
+  // so decode here first
+  function decodePaperTile(onDecoded) {
+    if (!paperTile.decode) return onDecoded();
+
+    paperTile.decode().then(onDecoded, onDecoded);
+  }
+
   for (var i = 0; i < radioButtons.length; i++) {
     if (radioButtons[i].value === currentTheme) radioButtons[i].checked = true;
 
     radioButtons[i].onchange = function (e) {
-      var value = e.target.value;
+      var radioButton = e.target;
+      var value = radioButton.value;
 
       localStorage.setItem("theme", value);
-      window.setTheme(value);
+
+      if (value !== "lotus") {
+        window.setTheme(value);
+        return;
+      }
+
+      decodePaperTile(function () {
+        // Another theme may have been picked while the tile was decoding.
+        if (radioButton.checked) window.setTheme(value);
+      });
     };
   }
 
