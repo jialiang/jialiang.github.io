@@ -18,10 +18,25 @@
     transition: 0.75s opacity;
     will-change: opacity;
   }
+
+  // Assume users will see red first, so warm red first with opacity 0.01,
+  // then warm others after red is done
+  .blue,
+  .plain {
+    animation: hold-back 1.5s;
+  }
 }
 
 #lotus.plain .background .plain,
 #lotus.red .background .red,
 #lotus.blue .background .blue {
   opacity: 1;
+  animation: none;
+}
+
+@keyframes hold-back {
+  from,
+  to {
+    visibility: hidden;
+  }
 }
