@@ -8,18 +8,22 @@ const readSource = (name) => fs.readFile(path.join(sourceDirectory, name), { enc
 
 const compact = (markup) => markup.replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
 
-const dataUri = (markup) => {
-  const escaped = compact(markup)
-    .replace(/[%#<>&]/g, encodeURIComponent)
-    .replace(/'/g, "%27")
-    .replace(/"/g, "'");
+// Returns what is inside an art file's root <svg>: the template sets its size and viewBox.
+// The art files reuse the same short IDs, so each file's IDs get its name as a prefix.
+const readArt = async (name) => {
+  const markup = await readSource(`${name}.svg`);
+  const content = markup.slice(markup.indexOf(">") + 1, markup.lastIndexOf("<"));
 
-  return `data:image/svg+xml,${escaped}`;
+  return content
+    .replaceAll(' id="', ` id="${name}-`)
+    .replaceAll("url(#", `url(#${name}-`)
+    .replaceAll('href="#', `href="#${name}-`);
 };
 
+// The art goes in as markup, not as an <image>, which would make Firefox redraw the background.
 const fillTemplate = (template, values) =>
-  template.replace(/\{\{([\w-]+)\}\}/g, (_, name) => {
-    if (!(name in values)) throw new Error(`template.svg: no value for {{${name}}}`);
+  template.replace(/__(.*?)__/g, (_, name) => {
+    if (!(name in values)) throw new Error(`template.svg: no value for __${name}__`);
 
     return values[name];
   });
@@ -35,18 +39,15 @@ export default {
   },
 
   generateLotusBackgrounds: async () => {
-    const [template, room, glow, paper, dust] = await Promise.all(
-      ["template.svg", "bg.svg", "glow.svg", "paper.svg", "dust.svg"].map(readSource)
-    );
+    const [template, room, glow, paper, dust] = await Promise.all([
+      readSource("template.svg"),
+      readArt("bg"),
+      readArt("glow"),
+      readArt("paper"),
+      readArt("dust"),
+    ]);
 
-    const art = {
-      room: dataUri(room),
-      glow: dataUri(glow),
-      paper: dataUri(paper),
-      dust: dataUri(dust),
-    };
-
-    const markup = fillTemplate(template, art);
+    const markup = fillTemplate(template, { room, glow, paper, dust });
 
     await fs.mkdir(outputDirectory, { recursive: true });
     await fs.writeFile(path.join(outputDirectory, "background.svg"), compact(markup));

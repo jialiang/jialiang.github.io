@@ -122,9 +122,12 @@ const generateJavaScript = async () => {
     lotus.readPaperTile(),
   ]);
 
-  await fs.writeFile("./dist/index.js", index.replace("/* lotus-paper-tile */", paperTile));
+  await fs.writeFile("./dist/index.js", index);
 
-  return { theme, hydrate };
+  return {
+    theme: theme.replace("/* lotus-paper-tile */", paperTile),
+    hydrate,
+  };
 };
 
 const generateSitemap = async (html) => {

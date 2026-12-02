@@ -74,17 +74,6 @@ function initThemeToggle() {
 
   window.setTheme(currentTheme);
 
-  var paperTile = new Image();
-  paperTile.src = "/* lotus-paper-tile */";
-
-  // Firefox redraws the Lotus backgrounds if paper tile is decoded mid-draw,
-  // so decode here first
-  function decodePaperTile(onDecoded) {
-    if (!paperTile.decode) return onDecoded();
-
-    paperTile.decode().then(onDecoded, onDecoded);
-  }
-
   for (var i = 0; i < radioButtons.length; i++) {
     if (radioButtons[i].value === currentTheme) radioButtons[i].checked = true;
 
@@ -99,7 +88,8 @@ function initThemeToggle() {
         return;
       }
 
-      decodePaperTile(function () {
+      // A tile decoded at page load doesn't stay decoded, so it is decoded again here.
+      window.decodePaperTile(function () {
         // Another theme may have been picked while the tile was decoding.
         if (radioButton.checked) window.setTheme(value);
       });

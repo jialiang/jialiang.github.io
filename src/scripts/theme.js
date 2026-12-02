@@ -45,8 +45,21 @@ window.setTheme = function (theme) {
   if (window.updateLotusSections) requestAnimationFrame(window.updateLotusSections);
 };
 
+var paperTile = new Image();
+paperTile.src = "/* lotus-paper-tile */";
+
+// Firefox redraws the Lotus backgrounds if paper tile is decoded mid-draw,
+// so decode it before they are shown
+window.decodePaperTile = function (onDecoded) {
+  if (!paperTile.decode) return onDecoded();
+
+  paperTile.decode().then(onDecoded, onDecoded);
+};
+
 window.loadLotusImages = function (isEager) {
   if (!isEager && window.currentTheme !== "lotus") return;
+
+  if (!isEager) window.decodePaperTile(function () {});
 
   var images = document.querySelectorAll("#lotus img[data-src]");
 
