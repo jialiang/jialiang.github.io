@@ -74,25 +74,65 @@ function initThemeToggle() {
 
   window.setTheme(currentTheme);
 
+  var styleMenuProbe = document.querySelector(".style-menu-probe");
+  var styleMenuSheets = [];
+  var styleMenuPrefix = "style-menu-";
+
+  function setSelectedTheme(theme) {
+    for (var i = 0; i < radioButtons.length; i++) {
+      radioButtons[i].checked = radioButtons[i].value === theme;
+    }
+
+    for (var j = 0; j < styleMenuSheets.length; j++) {
+      styleMenuSheets[j].disabled = styleMenuSheets[j].id !== styleMenuPrefix + theme;
+    }
+  }
+
+  function selectTheme(theme) {
+    setSelectedTheme(theme);
+    localStorage.setItem("theme", theme);
+
+    if (theme !== "lotus") return window.setTheme(theme);
+
+    // A tile decoded at page load doesn't stay decoded, so it is decoded again here.
+    window.decodePaperTile(function () {
+      var selectedRadioButton = document.querySelector("#theme-toggle input:checked");
+
+      // Another theme may have been picked while the tile was decoding.
+      if (selectedRadioButton.value === "lotus") window.setTheme("lotus");
+    });
+  }
+
+  // Support stylesheet selector in Firefox and IE menu bar
+  // Init in JavaScript to hide from noscript users
+  function initStyleMenu() {
+    var links = document.getElementById("style-menu-links");
+    links.outerHTML = links.textContent.replace("/*", "").replace("*/", "");
+
+    styleMenuSheets = document.querySelectorAll("link[title]");
+    styleMenuProbe.addEventListener("transitionend", function () {
+      var width = parseInt(getComputedStyle(styleMenuProbe).width, 10);
+      var sheet = styleMenuSheets[width - 1];
+
+      // No sheet sets the width when the menu turned every one of them off.
+      if (!sheet) return;
+
+      var theme = sheet.id.replace(styleMenuPrefix, "");
+      var selectedRadioButton = document.querySelector("#theme-toggle input:checked");
+
+      // Only update if change due to style menu and not radio button
+      if (selectedRadioButton.value !== theme) selectTheme(theme);
+    });
+  }
+
+  // currentTheme is only set where themes are supported.
+  if (window.currentTheme) initStyleMenu();
+
+  setSelectedTheme(currentTheme);
+
   for (var i = 0; i < radioButtons.length; i++) {
-    if (radioButtons[i].value === currentTheme) radioButtons[i].checked = true;
-
     radioButtons[i].onchange = function (e) {
-      var radioButton = e.target;
-      var value = radioButton.value;
-
-      localStorage.setItem("theme", value);
-
-      if (value !== "lotus") {
-        window.setTheme(value);
-        return;
-      }
-
-      // A tile decoded at page load doesn't stay decoded, so it is decoded again here.
-      window.decodePaperTile(function () {
-        // Another theme may have been picked while the tile was decoding.
-        if (radioButton.checked) window.setTheme(value);
-      });
+      selectTheme(e.target.value);
     };
   }
 
@@ -106,13 +146,10 @@ function initThemeToggle() {
         return;
       }
 
-      if (e.matches) {
-        document.querySelector("input[value='dark']").checked = true;
-        window.setTheme("dark");
-      } else {
-        document.querySelector("input[value='light']").checked = true;
-        window.setTheme("light");
-      }
+      var systemTheme = e.matches ? "dark" : "light";
+
+      setSelectedTheme(systemTheme);
+      window.setTheme(systemTheme);
     });
   }
 }
