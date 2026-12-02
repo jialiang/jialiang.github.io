@@ -51,6 +51,7 @@ function initLotusSections() {
   var isActive = false;
   var isBackgroundCompleted = false;
   var isFrameRequested = false;
+  var isFirstRequest = true;
 
   function updateSection() {
     isFrameRequested = false;
@@ -64,31 +65,40 @@ function initLotusSections() {
     // getBoundingClientRect().top returns 0 if element is hidden
     // so need to check height first
     var projectsBox = projects.getBoundingClientRect();
-    if (projectsBox.height === 0) return;
-    if (projectsBox.top <= line) section = "blue";
+    if (projectsBox.height > 0 && projectsBox.top <= line) section = "blue";
 
     var faqBox = faq.getBoundingClientRect();
-    if (faqBox.top <= line) section = "plain";
+    if (faqBox.height > 0 && faqBox.top <= line) section = "plain";
 
     if (lotus.className !== section) lotus.className = section;
   }
 
   function requestUpdate() {
     // The stylesheet can load before the images have, and the fade must wait for them.
-    if (!isBackgroundCompleted || isFrameRequested) return;
+    if (!isActive || !isBackgroundCompleted || isFrameRequested) return;
 
     isFrameRequested = true;
-    requestAnimationFrame(updateSection);
+
+    if (!isFirstRequest) {
+      requestAnimationFrame(updateSection);
+      return;
+    }
+
+    isFirstRequest = false;
+
+    // first RAF prepares image drawn at 0.01 opacity
+    // second RAF begins animation
+    requestAnimationFrame(function () {
+      requestAnimationFrame(updateSection);
+    });
   }
 
   function start() {
     addEventListener("scroll", requestUpdate);
     addEventListener("resize", requestUpdate);
 
-    // requestUpdate has RAF too
-    // first RAF prepares image drawn at 0.01 opacity
-    // second RAF begins animation
-    requestAnimationFrame(requestUpdate);
+    isFirstRequest = true;
+    requestUpdate();
   }
 
   function stop() {
