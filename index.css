@@ -813,7 +813,7 @@
     margin: 0 0 -2.5rem;
   }
   #me .last-updated {
-    padding: 5rem 2rem 2rem;
+    padding-bottom: 2rem;
   }
 }
 
