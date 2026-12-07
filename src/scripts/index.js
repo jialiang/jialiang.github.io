@@ -240,33 +240,48 @@ function initPerformanceLogs() {
     document.getElementById("logs").innerHTML = logs.join("<br />");
   }
 
-  // IE and old Safari have no navigation entry, only the deprecated timing object
-  var htmlEntry = performance.getEntriesByType("navigation")[0] || performance.timing;
-  var paintEntry = performance.getEntriesByName("first-contentful-paint")[0];
+  // The old timing object counts from epoch, normalize to time origin's clock
+  // so that it's consistent with PerformanceNavigationTiming
+  function epochToOrigin(field) {
+    if (performance.timing[field] == null) return 0;
 
-  if (htmlEntry) {
-    var navigationStart = htmlEntry.navigationStart || 0;
-
-    var domainLookupStart = htmlEntry.domainLookupStart - navigationStart;
-    var domainLookupEnd = htmlEntry.domainLookupEnd - navigationStart;
-
-    var htmlResponseEnd = htmlEntry.responseEnd - navigationStart;
-
-    var domainLookupDuration = domainLookupEnd - domainLookupStart;
-    var htmlFetchDuration = htmlResponseEnd - domainLookupStart;
-
-    createLog("DNS lookup", domainLookupEnd, domainLookupDuration);
-    createLog("HTML fetch", htmlResponseEnd, htmlFetchDuration);
+    return performance.timing[field] - performance.timing.navigationStart;
   }
 
+  // Old browsers like Safari before 15 have no navigation entry,
+  // only the old timing object
+  var navigationEntry = performance.getEntriesByType("navigation")[0] || {
+    fetchStart: epochToOrigin("fetchStart"),
+    domainLookupStart: epochToOrigin("domainLookupStart"),
+    domainLookupEnd: epochToOrigin("domainLookupEnd"),
+    responseEnd: epochToOrigin("responseEnd"),
+  };
+
+  var paintEntry = performance.getEntriesByName("first-contentful-paint")[0];
+
+  // Firefox Android can set the time origin early due to bug,
+  // so use fetchStart instead of navigationStart
+  var fetchStart = navigationEntry.fetchStart;
+
+  var domainLookupStart = navigationEntry.domainLookupStart - fetchStart;
+  var domainLookupEnd = navigationEntry.domainLookupEnd - fetchStart;
+
+  var htmlResponseEnd = navigationEntry.responseEnd - fetchStart;
+
+  var domainLookupDuration = domainLookupEnd - domainLookupStart;
+  var htmlFetchDuration = htmlResponseEnd - domainLookupStart;
+
+  createLog("DNS lookup", domainLookupEnd, domainLookupDuration);
+  createLog("HTML fetch", htmlResponseEnd, htmlFetchDuration);
+
   if (paintEntry) {
-    var fcpTime = paintEntry.startTime;
+    var fcpTime = paintEntry.startTime - fetchStart;
 
     createLog("First contentful paint", fcpTime);
   }
 
-  if (!paintEntry && htmlEntry && htmlEntry.msFirstPaint) {
-    var fpTime = htmlEntry.msFirstPaint - htmlEntry.navigationStart;
+  if (!paintEntry && performance.timing.msFirstPaint) {
+    var fpTime = epochToOrigin("msFirstPaint") - fetchStart;
 
     createLog("First paint", fpTime);
   }
