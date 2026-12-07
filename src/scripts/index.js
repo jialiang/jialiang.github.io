@@ -220,7 +220,7 @@ function initPerformanceLogs() {
   if (
     !window.loadedInForeground ||
     typeof performance !== "object" ||
-    typeof performance.getEntries !== "function"
+    typeof performance.getEntriesByType !== "function"
   ) {
     return;
   }
@@ -240,17 +240,9 @@ function initPerformanceLogs() {
     document.getElementById("logs").innerHTML = logs.join("<br />");
   }
 
-  var entries = performance.getEntries();
-
-  var htmlEntry;
-  var paintEntry;
-
-  entries.forEach(function (entry) {
-    if (entry.entryType === "navigation") htmlEntry = entry;
-    else if (performance.timing) htmlEntry = performance.timing;
-
-    if (entry.name === "first-contentful-paint") paintEntry = entry;
-  });
+  // IE and old Safari have no navigation entry, only the deprecated timing object
+  var htmlEntry = performance.getEntriesByType("navigation")[0] || performance.timing;
+  var paintEntry = performance.getEntriesByName("first-contentful-paint")[0];
 
   if (htmlEntry) {
     var navigationStart = htmlEntry.navigationStart || 0;
