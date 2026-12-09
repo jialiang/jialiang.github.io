@@ -25,18 +25,41 @@
   .plain {
     animation: hold-back 1.5s;
   }
+
+  // Flips every 100ms so Firefox keeps the backgrounds on the GPU
+  .redraw-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0.02;
+    animation: redraw 0.2s steps(2, jump-none) infinite;
+    background: #000;
+    width: 1px;
+    height: 1px;
+
+    @supports (animation-timeline: scroll()) {
+      animation: redraw linear;
+      animation-timeline: scroll(root);
+    }
+  }
 }
 
 #lotus.plain .background .plain,
 #lotus.red .background .red,
 #lotus.blue .background .blue {
   opacity: 1;
-  animation: none;
+  animation-duration: 0s;
 }
 
 @keyframes hold-back {
   from,
   to {
     visibility: hidden;
+  }
+}
+
+@keyframes redraw {
+  to {
+    opacity: 0.04;
   }
 }
