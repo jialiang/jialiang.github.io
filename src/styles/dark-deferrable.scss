@@ -87,7 +87,44 @@
   }
 
   .picoletta {
-    filter: drop-shadow(0 0 1rem yellow(0.2));
+    // Box shadows on boxes that trace the frame: a drop-shadow filter stalls Firefox on Adreno
+    html:not([data-theme="lotus"]) & {
+      z-index: 0;
+
+      &::before,
+      &::after,
+      .text-container::before {
+        position: absolute;
+        z-index: -1;
+        box-shadow: 0 0 2rem yellow(0.33);
+        content: "";
+      }
+
+      // Arches
+      &::before {
+        top: 0.1rem;
+        right: 1.5rem;
+        left: 1.5rem;
+        border-radius: 50% / 8rem;
+        height: calc(100% - 0.2rem);
+      }
+
+      // Shoulders
+      &::after {
+        top: 2.75rem;
+        right: 2rem;
+        left: 2rem;
+        height: calc(100% - 5.5rem);
+      }
+
+      // Sides
+      .text-container::before {
+        top: -1.5rem;
+        right: -2.9rem;
+        left: -2.9rem;
+        height: calc(100% + 2.9rem);
+      }
+    }
 
     p {
       color: #eaeaea;
@@ -328,7 +365,7 @@
 }
 
 .p-fill-fg {
-  fill: #972;
+  fill: goldenrod;
 }
 
 .p-stroke-fg {
